@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Hacker Ring - Sadman Siam</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Fira+Code:wght@400&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #02050a; /* Ekdom dark hacker background */
+            overflow: hidden;
+            perspective: 2000px;
+        }
+
+        /* Hacker Matrix Background */
+        #code-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.2; /* Text-er brightness ektu barano hoyeche */
+        }
+
+        /* Depth Overlay */
+        body::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle, transparent 20%, rgba(0,0,0,0.8) 100%);
+            pointer-events: none;
+        }
+
+        /* Right Bottom Stylish Name */
+        .my-name {
+            position: absolute;
+            bottom: 30px;
+            right: 40px;
+            color: #00d4ff; /* Neon Blue Name */
+            font-family: 'Dancing Script', cursive;
+            font-size: 35px;
+            text-shadow: 0 0 15px rgba(0, 212, 255, 0.7);
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        .container {
+            width: 230px;
+            height: 330px;
+            position: relative;
+            transform-style: preserve-3d;
+            cursor: grab;
+            will-change: transform;
+        }
+
+        .item {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 20, 40, 0.2);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 12px;
+            overflow: hidden;
+            /* Hacker Reflection */
+            -webkit-box-reflect: below 10px linear-gradient(transparent, rgba(0, 212, 255, 0.1));
+            backface-visibility: visible;
+        }
+
+        .item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            user-select: none;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="code-bg"></canvas>
+<div class="my-name">Sadman Siam</div>
+
+<div class="container" id="ring">
+    <div class="item" style="transform: rotateY(0deg) translateZ(400px);"><img src="./Image/Sadman.jpg"></div>
+    <div class="item" style="transform: rotateY(40deg) translateZ(400px);"><img src="./Image/20221008054207__MG_0809.jpg"></div>
+    <div class="item" style="transform: rotateY(80deg) translateZ(400px);"><img src="./Image/IMG20240210140410 (1).jpg"></div>
+    <div class="item" style="transform: rotateY(120deg) translateZ(400px);"><img src="./Image/Photo RAj.jpg"></div>
+    <div class="item" style="transform: rotateY(160deg) translateZ(400px);"><img src="./Image/received_1407758766684234.jpeg"></div>
+    <div class="item" style="transform: rotateY(200deg) translateZ(400px);"><img src="./Image/Sadman Siam Bike.png"></div>
+    <div class="item" style="transform: rotateY(240deg) translateZ(400px);"><img src="./Image/Sadman Sky.jpg"></div>
+    <div class="item" style="transform: rotateY(280deg) translateZ(400px);"><img src="./Image/Sadman.jpg"></div>
+    <div class="item" style="transform: rotateY(320deg) translateZ(400px);"><img src="./Image/Sadman24_12_25.jpg"></div>
+</div>
+
+<script>
+    // --- Hacker Background (Matrix Blue) ---
+    const canvas = document.getElementById('code-bg');
+    const ctx = canvas.getContext('2d');
+
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const hackerChars = "01 ABCDEFGHIJKLMNOPQRSTUVWXYZ python --run --access-granted-88% system.init() {DEBUG}";
+    const charArray = hackerChars.split("");
+    const fontSize = 14;
+    const columns = canvas.width / fontSize;
+    const drops = Array(Math.floor(columns)).fill(1);
+
+    function drawHackerEffect() {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.08)'; // Trail effect
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = '#00d4ff'; // Neon Blue Text
+        ctx.font = fontSize + 'px Fira Code';
+
+        for (let i = 0; i < drops.length; i++) {
+            const text = charArray[Math.floor(Math.random() * charArray.length)];
+            ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+            if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                drops[i] = 0;
+            }
+            drops[i]++;
+        }
+    }
+
+    setInterval(drawHackerEffect, 40);
+
+    // --- Ring Animation ---
+    const ring = document.getElementById('ring');
+    let isDragging = false;
+    let startX, startY;
+    let rotateY = 0;
+    let rotateX = -10;
+    let autoRotateSpeed = 0.12; 
+
+    function animate() {
+        if (!isDragging) {
+            rotateY += autoRotateSpeed;
+        }
+        ring.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+        requestAnimationFrame(animate);
+    }
+    animate();
+
+    // Controls
+    document.addEventListener('mousedown', (e) => {
+        isDragging = true;
+        startX = e.pageX;
+        startY = e.pageY;
+        ring.style.cursor = "grabbing";
+    });
+
+    document.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        let diffX = e.pageX - startX;
+        let diffY = e.pageY - startY;
+        rotateY += diffX * 0.15;
+        rotateX -= diffY * 0.15;
+        rotateX = Math.max(-50, Math.min(50, rotateX));
+        startX = e.pageX;
+        startY = e.pageY;
+    });
+
+    document.addEventListener('mouseup', () => isDragging = false);
+    
+    window.addEventListener('resize', () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    });
+</script>
+
+</body>
+</html>
